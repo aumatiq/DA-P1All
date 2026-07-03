@@ -1,0 +1,221 @@
+/**
+ * AUMATIQ — Doctor & Clinic Automation System
+ * WebApp.gs — doGet routing + server-side data helpers
+ */
+
+// ─── Web App Entry Point ───
+function doGet(e) {
+  const page = e.parameter.page || "login";
+
+  // Public pages — no auth needed
+  if (page === "website") {
+    return HtmlService.createTemplateFromFile("website")
+      .evaluate()
+      .setTitle(getDoctorProfileValue("ClinicName") + " — Clinic")
+      .addMetaTag("viewport", "width=device-width, initial-scale=1")
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+
+  // All other pages served through the main shell
+  const template = HtmlService.createTemplateFromFile("index");
+  template.initialPage = page;
+  return template.evaluate()
+    .setTitle(getDoctorProfileValue("ClinicName") || "Clinic Dashboard")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// ─── HTML include helper (for partials) ───
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+// ─── DoctorProfile Tab থেকে একটা field পড়া ───
+function getDoctorProfileValue(fieldName) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DoctorProfile");
+  if (!sheet) return "";
+  const data = sheet.getDataRange().getValues();
+  for (let i = 0; i < data.length; i++) {
+    if (data[i][0] === fieldName) return String(data[i][1] || "");
+  }
+  return "";
+}
+
+// ─── Dashboard Overview data (landing tab-এ দেখানোর জন্য) ───
+function getDashboardOverview(token) {
+  requireDoctorOrReceptionist(token);
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // আজকের appointments count
+  const apptSheet = ss.getSheetByName("Appointments");
+  const apptData = apptSheet.getDataRange().getValues();
+  const apptHeaders = apptData[0];
+  const apptDateCol = apptHeaders.indexOf("Date");
+  const apptStatusCol = apptHeaders.indexOf("Status");
+
+  let todayTotal = 0, todayPending = 0, todayConfirmed = 0, todayCompleted = 0;
+  for (let i = 1; i < apptData.length; i++) {
+    const d = new Date(apptData[i][apptDateCol]);
+    d.setHours(0,0,0,0);
+    if (d.getTime() === today.getTime()) {
+      todayTotal++;
+      const status = apptData[i][apptStatusCol];
+      if (status === "Pending") todayPending++;
+      else if (status === "Confirmed") todayConfirmed++;
+      else if (status === "Completed") todayCompleted++;
+    }
+  }
+
+  // Total patients count
+  const patSheet = ss.getSheetByName("Patients");
+  const totalPatients = Math.max(0, patSheet.getLastRow() - 1);
+
+  // Pending approvals count (Test Records)
+  const testSheet = ss.getSheetByName("TestRecords");
+  const testData = testSheet.getDataRange().getValues();
+  const testHeaders = testData[0];
+  const testStatusCol = testHeaders.indexOf("Status");
+  let pendingApprovals = 0;
+  for (let i = 1; i < testData.length; i++) {
+    if (testData[i][testStatusCol] === "Pending Approval") pendingApprovals++;
+  }
+
+  // Today's upcoming appointments (for the schedule list)
+  const todayAppointments = [];
+  for (let i = 1; i < apptData.length; i++) {
+    const d = new Date(apptData[i][apptDateCol]);
+    d.setHours(0,0,0,0);
+    if (d.getTime() === today.getTime()) {
+      const row = {};
+      apptHeaders.forEach((h, idx) => { row[h] = apptData[i][idx]; });
+      todayAppointments.push(row);
+    }
+  }
+  // Sort by TimeSlot
+  todayAppointments.sort((a, b) => a.TimeSlot > b.TimeSlot ? 1 : -1);
+
+  return {
+    success: true,
+    clinicName: getDoctorProfileValue("ClinicName"),
+    doctorName: getDoctorProfileValue("DoctorName"),
+    stats: {
+      totalPatients,
+      todayTotal,
+      todayPending,
+      todayConfirmed,
+      todayCompleted,
+      pendingApprovals,
+    },
+    todayAppointments,
+  };
+}
+
+// ─── Doctor Profile পড়া (Website Editor + Dashboard header) ───
+function getDoctorProfile(token) {
+  requireDoctorOrReceptionist(token);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DoctorProfile");
+  const data = sheet.getDataRange().getValues();
+  const profile = {};
+  data.forEach(row => { if (row[0]) profile[row[0]] = row[1]; });
+  return { success: true, profile };
+}
+
+// ─── Doctor Profile সেভ করা (Website Editor থেকে) ───
+function saveDoctorProfile(token, profileData) {
+  requireDoctor(token);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DoctorProfile");
+  const data = sheet.getDataRange().getValues();
+
+  Object.keys(profileData).forEach(function(key) {
+    for (let i = 0; i < data.length; i++) {
+      if (data[i][0] === key) {
+        sheet.getRange(i + 1, 2).setValue(profileData[key]);
+        return;
+      }
+    }
+  });
+
+  return { success: true, message: "Profile আপডেট হয়েছে। Website এখন নতুন তথ্য দেখাবে।" };
+}
+
+// ─── Public website-এর জন্য Doctor Profile (no auth — public) ───
+function getPublicDoctorProfile() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DoctorProfile");
+  const data = sheet.getDataRange().getValues();
+  const profile = {};
+  data.forEach(row => { if (row[0]) profile[row[0]] = row[1]; });
+  return profile;
+}
+
+// ─── সব Test Records ফেরত দেওয়া (Admin dashboard-এর জন্য) ───
+function getAllTestRecords(token) {
+  requireDoctorOrReceptionist(token);
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("TestRecords");
+  const data  = sheet.getDataRange().getValues();
+  if (data.length <= 1) return { success: true, records: [] };
+
+  const headers = data[0];
+  const records = [];
+  for (let i = 1; i < data.length; i++) {
+    const obj = {};
+    headers.forEach(function(h, idx) { obj[h] = data[i][idx]; });
+    records.push(obj);
+  }
+  // Latest first
+  records.reverse();
+  return { success: true, records: records, count: records.length };
+}
+
+// ─── Finance-এর জন্য active category values (token required, Doctor or Receptionist) ───
+function getActiveCategoryValuesForGroup(token, groupName) {
+  requireDoctorOrReceptionist(token);
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Categories");
+  const data  = sheet.getDataRange().getValues();
+  const headers = data[0];
+  const groupCol  = headers.indexOf("CategoryGroup");
+  const valueCol  = headers.indexOf("Value");
+  const activeCol = headers.indexOf("IsActive");
+
+  const values = [];
+  for (let i = 1; i < data.length; i++) {
+    const isActive = String(data[i][activeCol]).toUpperCase() === "TRUE";
+    if (data[i][groupCol] === groupName && isActive) {
+      values.push(data[i][valueCol]);
+    }
+  }
+  return { success: true, values: values };
+}
+
+// ─── Settings Tab-এর সব values একসাথে (Dashboard Settings page-এর জন্য) ───
+function getAllSettings(token) {
+  requireDoctorOrReceptionist(token);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Settings");
+  const data  = sheet.getDataRange().getValues();
+  const settings = {};
+  data.forEach(function(row) { if (row[0]) settings[row[0]] = row[1]; });
+  return { success: true, settings: settings };
+}
+
+// ─── Password change (Doctor only) ───
+function changePassword(token, userType, newPassword) {
+  requireDoctor(token);
+
+  if (!newPassword || newPassword.length < 6) {
+    return { success: false, message: "Password must be at least 6 characters." };
+  }
+
+  const fieldName = userType === "RECEPTIONIST"
+    ? "ReceptionistPassword"
+    : "DoctorPassword";
+
+  const result = setSettingValue(fieldName, newPassword);
+  return result
+    ? { success: true, message: userType + " password updated successfully." }
+    : { success: false, message: "Could not update password." };
+}
+

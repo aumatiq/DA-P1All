@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   AUMATIQ — Clinic Public Website + Patient Portal
+   White-label: all content from DoctorProfile Tab
+═══════════════════════════════════════════ */
+:root {
+  --bg:   #0A0A0F;
+  --card: #0D1117;
+  --ind:  #4F46E5;
+  --ind2: #6366F1;
+  --gold: #F5A623;
+  --wht:  #F8F9FF;
+  --sil:  #A0A0B0;
+  --sil2: #606070;
+  --bd:   rgba(79,70,229,0.2);
+  --bd2:  rgba(79,70,229,0.4);
+  --red:  #EF4444;
+  --green:#22C55E;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);color:var(--wht);
+  font-family:'Inter',sans-serif;font-size:15px;
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+
+/* ── NAV ── */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,10,15,0.97);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:0 24px;height:60px;
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-size:17px;font-weight:800;
+  color:var(--wht);letter-spacing:0.5px;
+}
+.nav-logo span{color:var(--gold);}
+.nav-right{display:flex;gap:10px;align-items:center;}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'Inter',sans-serif;font-weight:600;
+  font-size:13px;padding:8px 18px;border-radius:8px;
+  cursor:pointer;border:none;transition:all 0.2s;
+  text-decoration:none;white-space:nowrap;
+}
+.btn-primary{background:var(--ind);color:var(--wht);}
+.btn-primary:hover{background:var(--ind2);transform:translateY(-1px);}
+.btn-gold{background:var(--gold);color:var(--bg);}
+.btn-gold:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-outline{
+  background:none;color:var(--wht);
+  border:1px solid var(--bd2);
+}
+.btn-outline:hover{border-color:var(--ind);background:rgba(79,70,229,0.1);}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3);}
+
+/* ── HERO ── */
+.hero{
+  padding:80px 24px 60px;text-align:center;
+  background:linear-gradient(135deg,var(--card) 0%,#111118 100%);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  width:500px;height:300px;
+  background:radial-gradient(ellipse,rgba(79,70,229,0.12) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.hero-photo{
+  width:100px;height:100px;border-radius:50%;
+  object-fit:cover;border:3px solid var(--ind);
+  margin-bottom:16px;display:block;margin-left:auto;margin-right:auto;
+}
+.hero-photo-placeholder{
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(79,70,229,0.15);border:2px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin:0 auto 16px;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(26px,5vw,42px);font-weight:800;
+  margin-bottom:6px;line-height:1.2;
+}
+.hero h1 span{color:var(--gold);}
+.hero-specialty{
+  font-size:15px;color:var(--ind2);
+  font-weight:600;margin-bottom:16px;
+  letter-spacing:0.3px;
+}
+.hero-bio{
+  font-size:14px;color:var(--sil);
+  max-width:560px;margin:0 auto 28px;
+  line-height:1.75;
+}
+.hero-ctas{
+  display:flex;gap:12px;justify-content:center;
+  flex-wrap:wrap;
+}
+
+/* ── SECTION ── */
+.section{padding:60px 24px;max-width:900px;margin:0 auto;}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:22px;font-weight:700;
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-title::after{
+  content:'';flex:1;height:1px;
+  background:var(--bd);
+}
+
+/* ── SERVICES ── */
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:14px;
+}
+.service-chip{
+  background:var(--card);border:1px solid var(--bd);
+  border-radius:10px;padding:14px 16px;
+  font-size:13px;font-weight:500;
+  transition:border-color 0.2s;
+}
+.service-chip:hover{border-color:var(--bd2);}
+
+/* ── CONTACT INFO ── */
+.contact-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:14px;
+}
+.contact-card{
+  background:var(--card);border:1px solid var(--bd);
+  border-radius:10px;padding:16px 18px;
+  font-size:13px;
+}
+.contact-card .label{
+  font-size:11px;color:var(--sil);
+  font-weight:600;letter-spacing:0.5px;
+  text-transform:uppercase;margin-bottom:6px;
+}
+.contact-card .value{color:var(--wht);}
+
+/* ── BOOKING SECTION ── */
+.booking-wrap{
+  background:var(--card);border:1px solid var(--bd);
+  border-radius:16px;padding:32px;
+  max-width:600px;margin:0 auto;
+}
+.form-group{margin-bottom:14px;}
+.form-group label{
+  display:block;font-size:12px;font-weight:600;
+  color:var(--sil);margin-bottom:5px;letter-spacing:0.3px;
+}
+.form-control{
+  width:100%;background:var(--bg);
+  border:1px solid var(--bd);color:var(--wht);
+  font-family:'Inter',sans-serif;font-size:14px;
+  padding:10px 12px;border-radius:8px;outline:none;
+  transition:border-color 0.2s;
+}
+.form-control:focus{border-color:var(--ind);
+  box-shadow:0 0 0 3px rgba(79,70,229,0.12);}
+.form-control::placeholder{color:var(--sil2);}
+select.form-control{cursor:pointer;}
+select.form-control option{background:var(--card);color:var(--wht);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* ── SUCCESS CARD ── */
+.success-card{
+  background:rgba(34,197,94,0.08);
+  border:1px solid rgba(34,197,94,0.25);
+  border-radius:12px;padding:28px;text-align:center;
+  max-width:500px;margin:0 auto;
+}
+.patient-id-display{
+  font-family:'Syne',sans-serif;
+  font-size:28px;font-weight:800;
+  color:var(--gold);margin:12px 0;
+  letter-spacing:1px;
+}
+
+/* ── PATIENT PORTAL ── */
+.portal-header{
+  background:rgba(79,70,229,0.08);
+  border:1px solid var(--bd2);
+  border-radius:12px;padding:16px 20px;
+  display:flex;align-items:center;
+  justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:12px;
+}
+.portal-tabs{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--bd);
+  margin-bottom:24px;overflow-x:auto;
+  scrollbar-width:none;
+}
+.portal-tabs::-webkit-scrollbar{display:none;}
+.portal-tab{
+  background:none;border:none;
+  color:var(--sil);font-size:13px;font-weight:500;
+  font-family:'Inter',sans-serif;
+  padding:12px 18px;cursor:pointer;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;transition:all 0.2s;
+}
+.portal-tab:hover{color:var(--wht);}
+.portal-tab.active{color:var(--wht);border-bottom-color:var(--ind);}
+
+/* ── TABLES ── */
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{
+  background:var(--bg);color:var(--sil);
+  font-weight:600;font-size:11px;letter-spacing:1px;
+  text-transform:uppercase;text-align:left;
+  padding:9px 12px;border-bottom:1px solid var(--bd);
+}
+.data-table td{
+  padding:11px 12px;border-bottom:1px solid var(--bd);
+  color:var(--wht);vertical-align:middle;
+}
+.data-table tr:last-child td{border-bottom:none;}
+
+/* ── BADGE ── */
+.badge{
+  display:inline-flex;align-items:center;
+  font-size:10px;font-weight:600;
+  padding:2px 8px;border-radius:20px;
+  letter-spacing:0.3px;
+}
+.badge-pending{background:rgba(245,166,35,0.15);color:var(--gold);}
+.badge-confirmed{background:rgba(99,102,241,0.15);color:var(--ind2);}
+.badge-completed{background:rgba(34,197,94,0.15);color:var(--green);}
+.badge-cancelled{background:rgba(239,68,68,0.12);color:var(--red);}
+.badge-approved{background:rgba(34,197,94,0.15);color:var(--green);}
+.badge-pendingapproval{background:rgba(245,166,35,0.15);color:var(--gold);}
+
+/* ── MISC ── */
+.loading{
+  display:flex;align-items:center;justify-content:center;
+  height:120px;gap:10px;color:var(--sil);
+}
+.spinner{
+  width:18px;height:18px;
+  border:2px solid var(--bd);border-top-color:var(--ind);
+  border-radius:50%;animation:spin 0.7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--sil);}
+.empty-state .icon{font-size:32px;margin-bottom:10px;opacity:0.4;}
+
+#toast{
+  position:fixed;bottom:20px;right:20px;z-index:1000;
+  background:var(--card);border:1px solid var(--bd);
+  border-left:4px solid var(--ind);
+  border-radius:10px;padding:12px 20px;
+  font-size:13px;font-weight:500;
+  opacity:0;transform:translateY(10px);
+  transition:all 0.3s;pointer-events:none;max-width:300px;
+}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.success{border-left-color:var(--green);}
+#toast.error{border-left-color:var(--red);}
+
+.footer{
+  border-top:1px solid var(--bd);
+  padding:24px;text-align:center;
+  font-size:12px;color:var(--sil2);margin-top:40px;
+}
+
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr;}
+  .nav{padding:0 16px;}
+  .booking-wrap{padding:20px;}
+  .section{padding:40px 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ VIEW CONTAINER ═══ -->
+<div id="public-view"><!-- Public website --></div>
+<div id="portal-view" style="display:none;max-width:860px;margin:0 auto;padding:24px;"><!-- Patient portal --></div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let _profile   = {};
+let _patSession = { token: null, patientId: null, name: null };
+let _view      = 'public'; // 'public' | 'booking' | 'portal-login' | 'portal'
+
+// ═══════════════════════════════════════════════
+// INIT — load doctor profile then render
+// ═══════════════════════════════════════════════
+google.script.run
+  .withSuccessHandler(function(profile) {
+    _profile = profile || {};
+    // Check URL hash for direct portal link
+    if (window.location.hash === '#myrecords') {
+      renderPortalLogin();
+    } else {
+      renderPublicSite();
+    }
+  })
+  .withFailureHandler(function() {
+    _profile = { ClinicName:'Clinic', DoctorName:'Dr. Name' };
+    renderPublicSite();
+  })
+  .getPublicDoctorProfile();
+
+// ═══════════════════════════════════════════════
+// PUBLIC SITE RENDER
+// ═══════════════════════════════════════════════
+function renderPublicSite() {
+  _view = 'public';
+  document.getElementById('portal-view').style.display = 'none';
+  const el = document.getElementById('public-view');
+  el.style.display = 'block';
+
+  const p = _profile;
+  const servicesList = p.ServicesList
+    ? p.ServicesList.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+
+  el.innerHTML = `
+    <!-- NAV -->
+    <nav class="nav">
+      <div class="nav-logo">${p.ClinicName || 'Clinic'}<span>.</span></div>
+      <div class="nav-right">
+        <button class="btn btn-outline btn-sm" onclick="renderPortalLogin()">
+          My Records
+        </button>
+        <button class="btn btn-gold btn-sm" onclick="scrollToBooking()">
+          অ্যাপয়েন্টমেন্ট বুক করুন
+        </button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      ${p.PhotoURL
+        ? `<img src="${p.PhotoURL}" alt="${p.DoctorName}" class="hero-photo"
+              onerror="this.style.display='none'">`
+        : `<div class="hero-photo-placeholder">👨‍⚕️</div>`}
+      <h1>Dr. <span>${(p.DoctorName||'').replace(/^Dr\.?\s*/i,'')}</span></h1>
+      ${p.Specialty ? `<div class="hero-specialty">${p.Specialty}</div>` : ''}
+      ${p.Bio ? `<div class="hero-bio">${p.Bio}</div>` : ''}
+      <div class="hero-ctas">
+        <button class="btn btn-gold" onclick="scrollToBooking()">
+          অ্যাপয়েন্টমেন্ট বুক করুন →
+        </button>
+        <button class="btn btn-outline" onclick="renderPortalLogin()">
+          My Records
+        </button>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    ${servicesList.length ? `
+    <div class="section">
+      <div class="section-title">Services</div>
+      <div class="services-grid">
+        ${servicesList.map(s => `<div class="service-chip">✦ ${s}</div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <!-- CONTACT INFO -->
+    <div class="section" style="padding-top:0;">
+      <div class="section-title">Contact & Hours</div>
+      <div class="contact-grid">
+        ${p.ClinicAddress ? `
+        <div class="contact-card">
+          <div class="label">Address</div>
+          <div class="value">${p.ClinicAddress}</div>
+        </div>` : ''}
+        ${p.WorkingHours ? `
+        <div class="contact-card">
+          <div class="label">Working Hours</div>
+          <div class="value">${p.WorkingHours}</div>
+        </div>` : ''}
+        ${p.ContactPhone ? `
+        <div class="contact-card">
+          <div class="label">Phone</div>
+          <div class="value"><a href="tel:${p.ContactPhone}"
+            style="color:var(--ind2);text-decoration:none;">
+            ${p.ContactPhone}</a></div>
+        </div>` : ''}
+        ${p.ContactEmail ? `
+        <div class="contact-card">
+          <div class="label">Email</div>
+          <div class="value"><a href="mailto:${p.ContactEmail}"
+            style="color:var(--ind2);text-decoration:none;">
+            ${p.ContactEmail}</a></div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- BOOKING SECTION -->
+    <div class="section" id="booking-section" style="padding-top:0;">
+      <div class="section-title">Book an Appointment</div>
+      <div id="booking-area">
+        ${renderBookingForm()}
+      </div>
+    </div>
+
+    <div class="footer">
+      ${p.ClinicName || 'Clinic'} · Powered by AUMATIQ
+    </div>
+  `;
+
+  // Auto-fetch slots for today
+  const todayVal = new Date().toISOString().split('T')[0];
+  document.getElementById('pub-date').value = todayVal;
+  fetchPublicSlots();
+}
+
+// ═══════════════════════════════════════════════
+// PUBLIC BOOKING FORM
+// ═══════════════════════════════════════════════
+function renderBookingForm() {
+  return `
+    <div class="booking-wrap">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="pub-name" class="form-control" placeholder="আপনার নাম">
+        </div>
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="tel" id="pub-phone" class="form-control"
+            placeholder="01XXXXXXXXX" oninput="checkExistingPatient()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="pub-age" class="form-control" placeholder="বয়স">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="pub-gender" class="form-control">
+            <option value="">—</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div id="existing-patient-notice" style="display:none;
+        background:rgba(79,70,229,0.1);border:1px solid var(--bd2);
+        border-radius:8px;padding:10px 14px;font-size:12px;
+        color:var(--ind2);margin-bottom:12px;">
+        ℹ এই ফোন নম্বরে আগে থেকে একটা Patient ID আছে।
+        আপনার পুরনো ID ব্যবহার করে appointment নেওয়া হবে।
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preferred Date *</label>
+          <input type="date" id="pub-date" class="form-control"
+            min="${new Date().toISOString().split('T')[0]}"
+            onchange="fetchPublicSlots()">
+        </div>
+        <div class="form-group">
+          <label>Available Time Slot *</label>
+          <select id="pub-slot" class="form-control">
+            <option value="">Loading slots...</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Chief Complaint / Reason *</label>
+        <textarea id="pub-reason" class="form-control"
+          placeholder="সমস্যার সংক্ষিপ্ত বিবরণ..."></textarea>
+      </div>
+      <div id="pub-error"
+        style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+      <button class="btn btn-gold" style="width:100%;justify-content:center;padding:14px;"
+        id="pub-book-btn" onclick="submitPublicBooking()">
+        অ্যাপয়েন্টমেন্ট বুক করুন →
+      </button>
+    </div>`;
+}
+
+let _phoneCheckTimer = null;
+function checkExistingPatient() {
+  clearTimeout(_phoneCheckTimer);
+  _phoneCheckTimer = setTimeout(function() {
+    const phone = document.getElementById('pub-phone').value.trim();
+    const notice = document.getElementById('existing-patient-notice');
+    if (!notice) return;
+    // Show notice if phone is 11 digits (BD format)
+    notice.style.display = (phone.length >= 11) ? 'block' : 'none';
+  }, 600);
+}
+
+function fetchPublicSlots() {
+  const dateVal = document.getElementById('pub-date') ?
+    document.getElementById('pub-date').value : '';
+  const slotSel = document.getElementById('pub-slot');
+  if (!dateVal || !slotSel) return;
+  slotSel.innerHTML = '<option value="">Loading...</option>';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.slots || r.slots.length === 0) {
+        slotSel.innerHTML = `<option value="">
+          ${r.message || 'No slots available on this date'}</option>`;
+        return;
+      }
+      slotSel.innerHTML = '<option value="">Select a time</option>' +
+        r.slots.map(s => `<option value="${s}">${s}</option>`).join('');
+    })
+    .withFailureHandler(function() {
+      slotSel.innerHTML = '<option value="">Error loading slots</option>';
+    })
+    .getAvailableSlots(dateVal);
+}
+
+function scrollToBooking() {
+  const el = document.getElementById('booking-section');
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function submitPublicBooking() {
+  const name   = document.getElementById('pub-name').value.trim();
+  const phone  = document.getElementById('pub-phone').value.trim();
+  const date   = document.getElementById('pub-date').value;
+  const slot   = document.getElementById('pub-slot').value;
+  const reason = document.getElementById('pub-reason').value.trim();
+  const errEl  = document.getElementById('pub-error');
+  errEl.style.display = 'none';
+
+  if (!name || !phone || !date || !slot || !reason) {
+    errEl.textContent = 'সব তারকাচিহ্নিত (*) field পূরণ করুন।';
+    errEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('pub-book-btn');
+  btn.disabled = true; btn.textContent = 'Booking...';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      btn.disabled = false;
+      btn.textContent = 'অ্যাপয়েন্টমেন্ট বুক করুন →';
+      if (r.success) {
+        document.getElementById('booking-area').innerHTML = `
+          <div class="success-card">
+            <div style="font-size:36px;margin-bottom:12px;">✅</div>
+            <div style="font-family:'Syne',sans-serif;font-size:18px;
+                        font-weight:700;margin-bottom:6px;">
+              বুকিং সফল হয়েছে!</div>
+            <p style="font-size:13px;color:var(--sil);margin-bottom:16px;">
+              আপনার অ্যাপয়েন্টমেন্ট নিশ্চিত হয়েছে।
+            </p>
+            <div style="font-size:12px;color:var(--sil);margin-bottom:4px;">
+              আপনার Patient ID</div>
+            <div class="patient-id-display">${r.patientId}</div>
+            <div style="background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.25);
+                        border-radius:8px;padding:12px;margin:16px 0;
+                        font-size:12px;color:var(--wht);line-height:1.7;">
+              ⚠ এই ID এবং আপনার ফোন নম্বর সেভ করে রাখুন।<br>
+              "My Records" বাটনে ক্লিক করে এই ID ও ফোন দিয়ে লগইন করলে
+              আপনার সব তথ্য দেখতে পাবেন।
+            </div>
+            <div style="font-size:13px;color:var(--sil);">
+              <strong style="color:var(--wht);">Date:</strong> ${date} ·
+              <strong style="color:var(--wht);">Time:</strong> ${slot}
+            </div>
+            <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="renderPortalLogin()">
+                My Records দেখুন
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="renderPublicSite()">
+                আরেকটি বুকিং
+              </button>
+            </div>
+          </div>`;
+      } else {
+        errEl.textContent = r.message || 'Booking failed. Please try again.';
+        errEl.style.display = 'block';
+      }
+    })
+    .withFailureHandler(function(e) {
+      btn.disabled = false;
+      btn.textContent = 'অ্যাপয়েন্টমেন্ট বুক করুন →';
+      errEl.textContent = e.message || 'Connection error. Try again.';
+      errEl.style.display = 'block';
+    })
+    .bookAppointment({
+      fullName: name, phone, date, timeSlot: slot, reason,
+      age:    document.getElementById('pub-age').value,
+      gender: document.getElementById('pub-gender').value,
+    });
+}
+
+// ═══════════════════════════════════════════════
+// PATIENT PORTAL LOGIN
+// ═══════════════════════════════════════════════
+function renderPortalLogin() {
+  _view = 'portal-login';
+  document.getElementById('public-view').style.display = 'none';
+  const el = document.getElementById('portal-view');
+  el.style.display = 'block';
+
+  el.innerHTML = `
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;">
+        My Records
+      </div>
+      <div style="font-size:13px;color:var(--sil);margin-top:4px;">
+        আপনার Patient ID এবং ফোন নম্বর দিয়ে লগইন করুন
+      </div>
+    </div>
+
+    <div style="max-width:380px;margin:0 auto;">
+      <div style="background:var(--card);border:1px solid var(--bd);
+                  border-radius:14px;padding:28px;">
+        <div class="form-group">
+          <label>Patient ID</label>
+          <input type="text" id="portal-pid" class="form-control"
+            placeholder="PT-2026-XXXX" autocomplete="off">
+        </div>
+        <div class="form-group" style="margin-bottom:20px;">
+          <label>Phone Number</label>
+          <input type="tel" id="portal-phone" class="form-control"
+            placeholder="01XXXXXXXXX" autocomplete="off">
+        </div>
+        <div id="portal-error"
+          style="color:var(--red);font-size:12px;margin-bottom:10px;display:none;"></div>
+        <button class="btn btn-primary"
+          style="width:100%;justify-content:center;padding:12px;"
+          id="portal-login-btn" onclick="submitPatientLogin()">
+          Login to My Records
+        </button>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;">
+        <button onclick="renderPublicSite()"
+          style="background:none;border:none;color:var(--sil);
+                 font-size:13px;cursor:pointer;text-decoration:underline;">
+          ← Back to Clinic Website
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('portal-phone').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitPatientLogin();
+  });
+}
+
+function submitPatientLogin() {
+  const pid   = document.getElementById('portal-pid').value.trim();
+  const phone = document.getElementById('portal-phone').value.trim();
+  const errEl = document.getElementById('portal-error');
+  errEl.style.display = 'none';
+
+  if (!pid || !phone) {
+    errEl.textContent = 'Patient ID এবং Phone Number দুটোই দিতে হবে।';
+    errEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('portal-login-btn');
+  btn.disabled = true; btn.textContent = 'Checking...';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      btn.disabled = false; btn.textContent = 'Login to My Records';
+      if (r.success) {
+        _patSession.token     = r.token;
+        _patSession.patientId = r.patientId;
+        _patSession.name      = r.fullName;
+        renderPatientPortal();
+      } else {
+        errEl.textContent = r.message;
+        errEl.style.display = 'block';
+      }
+    })
+    .withFailureHandler(function(e) {
+      btn.disabled = false; btn.textContent = 'Login to My Records';
+      errEl.textContent = e.message || 'Connection error.';
+      errEl.style.display = 'block';
+    })
+    .patientLogin(pid, phone);
+}
+
+// ═══════════════════════════════════════════════
+// PATIENT PORTAL — MAIN VIEW
+// ═══════════════════════════════════════════════
+let _portalActiveTab = 'profile';
+
+function renderPatientPortal() {
+  _view = 'portal';
+  document.getElementById('public-view').style.display = 'none';
+  const el = document.getElementById('portal-view');
+  el.style.display = 'block';
+
+  el.innerHTML = `
+    <!-- Portal nav -->
+    <nav class="nav" style="position:relative;margin:0 -24px;padding:0 24px;">
+      <div class="nav-logo">${_profile.ClinicName || 'Clinic'}<span>.</span></div>
+      <div class="nav-right">
+        <button class="btn btn-outline btn-sm" onclick="patientLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Portal header -->
+    <div class="portal-header" style="margin-top:20px;">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">
+          My Records
+        </div>
+        <div style="font-size:13px;color:var(--sil);margin-top:2px;">
+          Welcome, ${_patSession.name || _patSession.patientId}
+        </div>
+      </div>
+      <code style="color:var(--ind2);font-size:12px;
+                   background:rgba(79,70,229,0.1);
+                   padding:4px 10px;border-radius:6px;">
+        ${_patSession.patientId}
+      </code>
+    </div>
+
+    <!-- Portal tabs -->
+    <div class="portal-tabs">
+      <button class="portal-tab active" data-ptab="profile"
+        onclick="switchPortalTab('profile')">Profile</button>
+      <button class="portal-tab" data-ptab="appointments"
+        onclick="switchPortalTab('appointments')">Appointments</button>
+      <button class="portal-tab" data-ptab="testrecords"
+        onclick="switchPortalTab('testrecords')">Test Records</button>
+    </div>
+
+    <div id="portal-content">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Self-upload modal -->
+    <div id="self-upload-area" style="display:none;margin-top:20px;
+      background:var(--card);border:1px solid var(--bd);
+      border-radius:14px;padding:24px;">
+      <div style="font-family:'Syne',sans-serif;font-size:15px;
+                  font-weight:700;margin-bottom:16px;">
+        Upload My Test Result
+      </div>
+      <div style="font-size:12px;color:var(--gold);
+                  background:rgba(245,166,35,0.08);
+                  border:1px solid rgba(245,166,35,0.2);
+                  border-radius:8px;padding:10px 14px;margin-bottom:16px;">
+        ⚠ আপলোড করা ফাইল Doctor/Receptionist-এর অনুমোদনের পর আপনার রেকর্ডে যুক্ত হবে।
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Test Name *</label>
+          <input type="text" id="self-testname" class="form-control"
+            placeholder="e.g. Blood Test">
+        </div>
+        <div class="form-group">
+          <label>Test Date *</label>
+          <input type="date" id="self-testdate" class="form-control">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>File (PDF or Image, max 5MB) *</label>
+        <input type="file" id="self-file" accept=".pdf,.jpg,.jpeg,.png"
+          class="form-control" style="padding:8px;">
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea id="self-remarks" class="form-control"
+          placeholder="কোনো বিশেষ তথ্য থাকলে লিখুন..."></textarea>
+      </div>
+      <div id="self-upload-progress" style="display:none;margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--sil);margin-bottom:4px;">
+          Uploading...</div>
+        <div style="height:3px;background:var(--bd);border-radius:2px;overflow:hidden;">
+          <div style="height:100%;background:var(--ind);width:70%;
+                      animation:progpulse 1s ease-in-out infinite alternate;"></div>
+        </div>
+        <style>@keyframes progpulse{from{width:30%}to{width:90%}}</style>
+      </div>
+      <div id="self-upload-error"
+        style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="submitSelfUpload()">
+          Submit for Approval
+        </button>
+        <button class="btn btn-outline"
+          onclick="document.getElementById('self-upload-area').style.display='none'">
+          Cancel
+        </button>
+      </div>
+    </div>
+  `;
+
+  loadPatientData();
+}
+
+// ─── Load all patient data once ───
+let _myData = null;
+function loadPatientData() {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      _myData = r;
+      switchPortalTab(_portalActiveTab);
+    })
+    .withFailureHandler(function(e) {
+      document.getElementById('portal-content').innerHTML =
+        `<div class="empty-state"><div class="icon">❌</div>
+         <p>${e.message || 'Error loading records.'}</p></div>`;
+    })
+    .getMyRecords(_patSession.token);
+}
+
+function switchPortalTab(tabName) {
+  _portalActiveTab = tabName;
+  document.querySelectorAll('.portal-tab').forEach(b => b.classList.remove('active'));
+  const activeBtn = document.querySelector(`[data-ptab="${tabName}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  if (!_myData) {
+    document.getElementById('portal-content').innerHTML =
+      '<div class="loading"><div class="spinner"></div></div>';
+    return;
+  }
+
+  switch(tabName) {
+    case 'profile':      renderPatientProfile();      break;
+    case 'appointments': renderPatientAppointments(); break;
+    case 'testrecords':  renderPatientTestRecords();  break;
+  }
+}
+
+// ─── Profile Tab ───
+function renderPatientProfile() {
+  const p = _myData.profile || {};
+  document.getElementById('portal-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                gap:14px;">
+      ${[
+        ['Patient ID', p.PatientID],
+        ['Full Name',  p.FullName],
+        ['Phone',      p.Phone],
+        ['Age',        p.Age || '—'],
+        ['Gender',     p.Gender || '—'],
+        ['Registered', formatDate(p.RegisteredDate)],
+        ['Last Visit', formatDate(p.LastVisit) || 'No visits yet'],
+        ['Address',    p.Address || '—'],
+      ].map(([k,v]) => `
+        <div style="background:var(--card);border:1px solid var(--bd);
+                    border-radius:10px;padding:14px 16px;">
+          <div style="font-size:10px;color:var(--sil);font-weight:600;
+                      text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+            ${k}</div>
+          <div style="font-size:14px;color:var(--wht);">${v || '—'}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ─── Appointments Tab ───
+function renderPatientAppointments() {
+  const appts = _myData.appointments || [];
+  if (!appts.length) {
+    document.getElementById('portal-content').innerHTML =
+      '<div class="empty-state"><div class="icon">📅</div><p>No appointments yet.</p></div>';
+    return;
+  }
+  const sorted = [...appts].sort((a,b) =>
+    new Date(b.Date) - new Date(a.Date));
+  document.getElementById('portal-content').innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Time</th>
+            <th>Reason</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map(a => `
+            <tr>
+              <td><strong>${formatDate(a.Date)}</strong></td>
+              <td>${a.TimeSlot || '—'}</td>
+              <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;
+                          white-space:nowrap;">${a.Reason || '—'}</td>
+              <td><span class="badge badge-${(a.Status||'').toLowerCase()}">${a.Status}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ─── Test Records Tab ───
+function renderPatientTestRecords() {
+  const records = _myData.testRecords || [];
+  document.getElementById('portal-content').innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+      <button class="btn btn-primary btn-sm"
+        onclick="document.getElementById('self-upload-area').style.display='block';
+                 document.getElementById('self-upload-area').scrollIntoView({behavior:'smooth'})">
+        + Upload My Test Result
+      </button>
+    </div>
+    ${!records.length
+      ? '<div class="empty-state"><div class="icon">🧪</div><p>No approved test results yet.<br><small>Uploaded files will appear here after doctor approval.</small></p></div>'
+      : `<div style="overflow-x:auto;">
+           <table class="data-table">
+             <thead>
+               <tr><th>Test</th><th>Date</th><th>Status</th><th>File</th></tr>
+             </thead>
+             <tbody>
+               ${records.map(r => `
+                 <tr>
+                   <td><strong>${r.TestName || '—'}</strong></td>
+                   <td>${formatDate(r.TestDate)}</td>
+                   <td><span class="badge badge-${(r.Status||'').toLowerCase().replace(' ','')}">${r.Status}</span></td>
+                   <td>${r.FileLink
+                     ? `<a href="${r.FileLink}" target="_blank"
+                          class="btn btn-outline btn-sm" style="font-size:11px;">
+                          View / Download</a>` : '—'}</td>
+                 </tr>`).join('')}
+             </tbody>
+           </table>
+         </div>`}
+  `;
+}
+
+// ─── Patient Self-Upload ───
+function submitSelfUpload() {
+  const testName = document.getElementById('self-testname').value.trim();
+  const testDate = document.getElementById('self-testdate').value;
+  const remarks  = document.getElementById('self-remarks').value.trim();
+  const fileInput= document.getElementById('self-file');
+  const errEl    = document.getElementById('self-upload-error');
+  errEl.style.display = 'none';
+
+  if (!testName || !testDate) {
+    errEl.textContent = 'Test name and date are required.';
+    errEl.style.display = 'block'; return;
+  }
+  if (!fileInput.files[0]) {
+    errEl.textContent = 'Please select a file.';
+    errEl.style.display = 'block'; return;
+  }
+  const file = fileInput.files[0];
+  if (file.size > 5 * 1024 * 1024) {
+    errEl.textContent = 'File too large. Max 5MB.';
+    errEl.style.display = 'block'; return;
+  }
+
+  document.getElementById('self-upload-progress').style.display = 'block';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result.split(',')[1];
+    google.script.run
+      .withSuccessHandler(function(r) {
+        document.getElementById('self-upload-progress').style.display = 'none';
+        if (r.success) {
+          document.getElementById('self-upload-area').style.display = 'none';
+          showToast('ফাইল আপলোড হয়েছে। Doctor-এর অনুমোদনের পর দেখা যাবে।', 'success');
+        } else {
+          errEl.textContent = r.message;
+          errEl.style.display = 'block';
+        }
+      })
+      .withFailureHandler(function(e2) {
+        document.getElementById('self-upload-progress').style.display = 'none';
+        errEl.textContent = e2.message || 'Upload failed.';
+        errEl.style.display = 'block';
+      })
+      .patientUploadTestResult(
+        _patSession.token,
+        { base64, mimeType: file.type, fileName: file.name,
+          testName, testDate, remarks }
+      );
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── Logout ───
+function patientLogout() {
+  google.script.run.logout(_patSession.token);
+  _patSession = { token:null, patientId:null, name:null };
+  renderPublicSite();
+}
+
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return isNaN(dt.getTime()) ? String(d) :
+    dt.toLocaleDateString('en-GB',{ day:'2-digit', month:'short', year:'numeric' });
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type || '');
+  setTimeout(() => { t.className = ''; }, 4000);
+}
+</script>
+</body>
+</html>

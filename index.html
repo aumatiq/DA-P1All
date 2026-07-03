@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   AUMATIQ — Clinic Dashboard Shell
+   Dark theme: #0A0A0F bg, #0D1117 cards, #4F46E5 accent
+═══════════════════════════════════════════════ */
+:root {
+  --bg:    #0A0A0F;
+  --card:  #0D1117;
+  --ind:   #4F46E5;
+  --ind2:  #6366F1;
+  --gold:  #F5A623;
+  --wht:   #F8F9FF;
+  --sil:   #A0A0B0;
+  --sil2:  #606070;
+  --bd:    rgba(79,70,229,0.2);
+  --bd2:   rgba(79,70,229,0.4);
+  --red:   #EF4444;
+  --green: #22C55E;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--wht);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ─── TOP BAR ─── */
+#topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,15,0.97);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--bd);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 56px;
+}
+#clinic-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--wht); letter-spacing: 0.5px;
+}
+#clinic-name span { color: var(--gold); }
+.topbar-right {
+  display: flex; align-items: center; gap: 12px;
+}
+.role-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+  background: rgba(79,70,229,0.15);
+  border: 1px solid var(--bd2);
+  color: var(--ind2);
+  letter-spacing: 0.5px;
+}
+.role-badge.doctor { background: rgba(245,166,35,0.12); border-color: rgba(245,166,35,0.3); color: var(--gold); }
+#logout-btn {
+  background: none; border: 1px solid var(--bd2);
+  color: var(--sil); font-size: 12px; font-weight: 500;
+  padding: 5px 12px; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+}
+#logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* ─── TAB NAV ─── */
+#tabnav {
+  background: var(--card);
+  border-bottom: 1px solid var(--bd);
+  display: flex; gap: 0;
+  overflow-x: auto; scrollbar-width: none;
+  padding: 0 8px;
+}
+#tabnav::-webkit-scrollbar { display: none; }
+.tab-btn {
+  background: none; border: none;
+  color: var(--sil); font-size: 13px; font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  padding: 14px 18px; cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap; transition: all 0.2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.tab-btn:hover { color: var(--wht); }
+.tab-btn.active {
+  color: var(--wht);
+  border-bottom-color: var(--ind);
+}
+.tab-btn.doctor-only { display: none; }
+body.role-doctor .tab-btn.doctor-only { display: flex; }
+
+/* Pending badge */
+.pending-dot {
+  background: var(--gold); color: var(--bg);
+  font-size: 10px; font-weight: 700;
+  min-width: 16px; height: 16px;
+  border-radius: 8px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ─── MAIN CONTENT AREA ─── */
+#content {
+  padding: 24px 20px;
+  max-width: 1200px; margin: 0 auto;
+  min-height: calc(100vh - 110px);
+}
+
+/* ─── LOADING STATE ─── */
+.loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 200px; gap: 12px; color: var(--sil);
+}
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--bd); border-top-color: var(--ind);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── CARD ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px; padding: 20px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--bd2); }
+
+/* ─── STAT CARD ─── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--bd);
+  border-radius: 12px; padding: 20px;
+  text-align: center;
+}
+.stat-card .stat-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px; font-weight: 800;
+  color: var(--gold); line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-card .stat-label {
+  font-size: 12px; color: var(--sil);
+  font-weight: 500; letter-spacing: 0.3px;
+}
+.stat-card.alert .stat-number { color: var(--red); }
+.stat-card.good .stat-number { color: var(--green); }
+
+/* ─── TABLE ─── */
+.data-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.data-table th {
+  background: var(--bg); color: var(--sil);
+  font-weight: 600; font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; text-align: left;
+  padding: 10px 12px; border-bottom: 1px solid var(--bd);
+}
+.data-table td {
+  padding: 12px; border-bottom: 1px solid var(--bd);
+  color: var(--wht); vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(79,70,229,0.04); }
+
+/* ─── STATUS BADGES ─── */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.badge-pending { background: rgba(245,166,35,0.15); color: var(--gold); }
+.badge-confirmed { background: rgba(99,102,241,0.15); color: var(--ind2); }
+.badge-completed { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge-cancelled { background: rgba(239,68,68,0.12); color: var(--red); }
+.badge-approved { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge-rejected { background: rgba(239,68,68,0.12); color: var(--red); }
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'Inter', sans-serif; font-weight: 600;
+  font-size: 13px; padding: 8px 16px;
+  border-radius: 8px; cursor: pointer;
+  border: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-primary { background: var(--ind); color: var(--wht); }
+.btn-primary:hover { background: var(--ind2); transform: translateY(-1px); }
+.btn-gold { background: var(--gold); color: var(--bg); }
+.btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-outline {
+  background: none; color: var(--wht);
+  border: 1px solid var(--bd2);
+}
+.btn-outline:hover { border-color: var(--ind); background: rgba(79,70,229,0.1); }
+.btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.btn-danger:hover { background: rgba(239,68,68,0.25); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+
+/* ─── FORM ELEMENTS ─── */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--sil); margin-bottom: 6px; letter-spacing: 0.3px;
+}
+.form-control {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--bd); color: var(--wht);
+  font-family: 'Inter', sans-serif; font-size: 14px;
+  padding: 10px 12px; border-radius: 8px; outline: none;
+  transition: border-color 0.2s;
+}
+.form-control:focus { border-color: var(--ind); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+.form-control::placeholder { color: var(--sil2); }
+select.form-control { cursor: pointer; }
+select.form-control option { background: var(--card); color: var(--wht); }
+textarea.form-control { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+/* ─── SEARCH BAR ─── */
+.search-bar {
+  position: relative; display: flex; align-items: center;
+}
+.search-bar input {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--bd); color: var(--wht);
+  font-size: 14px; padding: 10px 12px 10px 36px;
+  border-radius: 8px; outline: none; transition: border-color 0.2s;
+}
+.search-bar input:focus { border-color: var(--ind); }
+.search-bar::before {
+  content: "⌕"; position: absolute; left: 11px;
+  color: var(--sil); font-size: 16px;
+}
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+}
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); z-index: 500;
+  align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--bd);
+  border-radius: 16px; padding: 28px;
+  width: 100%; max-width: 520px;
+  max-height: 90vh; overflow-y: auto;
+  position: relative;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.modal-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+.modal-close {
+  background: none; border: none; color: var(--sil);
+  font-size: 20px; cursor: pointer; padding: 4px;
+  line-height: 1; transition: color 0.2s;
+}
+.modal-close:hover { color: var(--wht); }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ─── ALERT / TOAST ─── */
+#toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+  background: var(--card); border: 1px solid var(--bd);
+  border-left: 4px solid var(--ind);
+  border-radius: 10px; padding: 12px 20px;
+  font-size: 13px; font-weight: 500;
+  opacity: 0; transform: translateY(10px);
+  transition: all 0.3s; pointer-events: none;
+  max-width: 320px;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.success { border-left-color: var(--green); }
+#toast.error { border-left-color: var(--red); }
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--sil);
+}
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 14px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  #content { padding: 16px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .data-table { font-size: 12px; }
+  .data-table th, .data-table td { padding: 8px; }
+}
+@media (max-width: 480px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .tab-btn { padding: 12px 12px; font-size: 12px; }
+  #clinic-name { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" style="
+  min-height: 100vh; display: flex;
+  align-items: center; justify-content: center;
+  padding: 20px;
+">
+  <div style="width: 100%; max-width: 380px;">
+    <div style="text-align: center; margin-bottom: 32px;">
+      <div style="font-family: 'Syne',sans-serif; font-size: 24px; font-weight: 800; color: var(--wht); margin-bottom: 4px;">
+        Clinic <span style="color: var(--gold);">Dashboard</span>
+      </div>
+      <div style="font-size: 13px; color: var(--sil);">Admin Sign In</div>
+    </div>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" class="form-control" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label>Password</label>
+        <input type="password" id="login-pass" class="form-control" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <div id="login-error" style="color: var(--red); font-size: 12px; margin-bottom: 12px; display: none;"></div>
+      <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="doLogin()">
+        Sign In
+      </button>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+      <a id="patient-portal-link" href="" target="_blank"
+         style="color: var(--ind2); font-size: 13px; text-decoration: none;">
+        Patient? → My Records
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="main-app" style="display: none;">
+
+  <!-- Top Bar -->
+  <div id="topbar">
+    <div id="clinic-name">Loading<span>.</span></div>
+    <div class="topbar-right">
+      <span class="role-badge" id="role-badge"></span>
+      <button id="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div id="tabnav">
+    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      📊 Dashboard
+    </button>
+    <button class="tab-btn" data-tab="patients" onclick="switchTab('patients')">
+      👥 Patients
+    </button>
+    <button class="tab-btn" data-tab="appointments" onclick="switchTab('appointments')">
+      📅 Appointments
+    </button>
+    <button class="tab-btn" data-tab="testrecords" onclick="switchTab('testrecords')">
+      🧪 Test Records
+      <span class="pending-dot" id="pending-count" style="display:none">0</span>
+    </button>
+    <button class="tab-btn doctor-only" data-tab="finance" onclick="switchTab('finance')">
+      💰 Finance
+    </button>
+    <button class="tab-btn doctor-only" data-tab="categories" onclick="switchTab('categories')">
+      ⚙️ Settings & Categories
+    </button>
+  </div>
+
+  <!-- Content Area -->
+  <div id="content">
+    <div class="loading"><div class="spinner"></div> Loading...</div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// SESSION MANAGEMENT
+// ═══════════════════════════════════════════════
+let _session = { token: null, role: null, user: null };
+
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  if (!user || !pass) {
+    errEl.textContent = 'Username and password are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.querySelector('#login-screen .btn-primary');
+  btn.textContent = 'Signing in...';
+  btn.disabled = true;
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      btn.textContent = 'Sign In';
+      btn.disabled = false;
+      if (result.success) {
+        _session.token = result.token;
+        _session.role  = result.role;
+        _session.user  = user;
+        showDashboard();
+      } else {
+        errEl.textContent = result.message || 'Login failed.';
+        errEl.style.display = 'block';
+      }
+    })
+    .withFailureHandler(function(e) {
+      btn.textContent = 'Sign In';
+      btn.disabled = false;
+      errEl.textContent = 'Connection error. Try again.';
+      errEl.style.display = 'block';
+    })
+    .adminLogin(user, pass);
+}
+
+function doLogout() {
+  google.script.run.logout(_session.token);
+  _session = { token: null, role: null, user: null };
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-pass').value = '';
+}
+
+// Enter key on password field
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ═══════════════════════════════════════════════
+// DASHBOARD INIT
+// ═══════════════════════════════════════════════
+function showDashboard() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+
+  // Role-based body class (controls Finance/Categories tab visibility)
+  document.body.className = 'role-' + _session.role.toLowerCase();
+
+  // Role badge
+  const badge = document.getElementById('role-badge');
+  badge.textContent = _session.role === 'DOCTOR' ? '🩺 Doctor' : '📋 Receptionist';
+  badge.className = 'role-badge ' + (_session.role === 'DOCTOR' ? 'doctor' : '');
+
+  // Load clinic name into header
+  google.script.run
+    .withSuccessHandler(function(data) {
+      if (data.success) {
+        const name = data.profile.ClinicName || 'Clinic';
+        document.getElementById('clinic-name').innerHTML =
+          name + '<span>.</span>';
+        document.title = name + ' — Dashboard';
+
+        // Set patient portal link
+        const appUrl = window.location.href.split('?')[0];
+        document.getElementById('patient-portal-link').href =
+          appUrl + '?page=website';
+      }
+    })
+    .getDoctorProfile(_session.token);
+
+  switchTab('dashboard');
+}
+
+// ═══════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════
+let _loadedTabs = {};
+
+function switchTab(tabName) {
+  // Update nav
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const activeBtn = document.querySelector('[data-tab="' + tabName + '"]');
+  if (activeBtn) activeBtn.classList.add('active');
+
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+
+  // Load tab content
+  switch(tabName) {
+    case 'dashboard':   loadDashboardTab(); break;
+    case 'patients':    loadPatientsTab();  break;
+    case 'appointments':loadAppointmentsTab(); break;
+    case 'testrecords': loadTestRecordsTab(); break;
+    case 'finance':     loadFinanceTab();   break;
+    case 'categories':  loadCategoriesTab(); break;
+    default:
+      content.innerHTML = '<div class="empty-state"><div class="empty-icon">🚧</div><p>Coming soon.</p></div>';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD TAB
+// ═══════════════════════════════════════════════
+function loadDashboardTab() {
+  google.script.run
+    .withSuccessHandler(renderDashboard)
+    .withFailureHandler(showError)
+    .getDashboardOverview(_session.token);
+}
+
+function renderDashboard(data) {
+  if (!data.success) { showError(data.message); return; }
+  const s = data.stats;
+
+  // Build today's schedule HTML
+  const scheduleRows = data.todayAppointments.length
+    ? data.todayAppointments.map(a => `
+        <tr>
+          <td><strong>${a.TimeSlot || '—'}</strong></td>
+          <td>${a.PatientID || '—'}</td>
+          <td>${a.Reason || '—'}</td>
+          <td><span class="badge badge-${(a.Status||'').toLowerCase()}">${a.Status}</span></td>
+          <td>
+            <button class="btn btn-outline btn-xs"
+              onclick="quickUpdateStatus('${a.AppointmentID}','Confirmed')">Confirm</button>
+            <button class="btn btn-outline btn-xs" style="margin-left:4px;"
+              onclick="quickUpdateStatus('${a.AppointmentID}','Completed')">Complete</button>
+          </td>
+        </tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:var(--sil);padding:24px;">No appointments today.</td></tr>';
+
+  document.getElementById('content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-number">${s.totalPatients}</div>
+        <div class="stat-label">Total Patients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">${s.todayTotal}</div>
+        <div class="stat-label">Today's Appointments</div>
+      </div>
+      <div class="stat-card good">
+        <div class="stat-number">${s.todayCompleted}</div>
+        <div class="stat-label">Completed Today</div>
+      </div>
+      <div class="stat-card ${s.pendingApprovals > 0 ? 'alert' : ''}">
+        <div class="stat-number">${s.pendingApprovals}</div>
+        <div class="stat-label">Pending Approvals</div>
+      </div>
+    </div>
+
+    ${s.pendingApprovals > 0 ? `
+    <div style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.25);
+                border-radius:10px;padding:12px 16px;margin-bottom:20px;
+                display:flex;align-items:center;gap:10px;">
+      <span style="color:var(--gold);font-size:18px;">⚠</span>
+      <span style="font-size:13px;color:var(--wht);">
+        <strong>${s.pendingApprovals} test upload(s)</strong> waiting for your approval.
+      </span>
+      <button class="btn btn-gold btn-sm" style="margin-left:auto;"
+        onclick="switchTab('testrecords')">Review Now</button>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Today's Schedule</div>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('appointments')">View All</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Time</th><th>Patient ID</th><th>Reason</th>
+              <th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>${scheduleRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  // Update pending badge in tab nav
+  const dot = document.getElementById('pending-count');
+  if (s.pendingApprovals > 0) {
+    dot.textContent = s.pendingApprovals;
+    dot.style.display = 'inline-flex';
+  } else {
+    dot.style.display = 'none';
+  }
+}
+
+function quickUpdateStatus(apptId, status) {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) loadDashboardTab();
+    })
+    .updateAppointmentStatus(_session.token, apptId, status);
+}
+
+// ═══════════════════════════════════════════════
+// PLACEHOLDER LOADERS (5B, 5C-এ বানানো হবে)
+// ═══════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════
+// PATIENTS TAB
+// ═══════════════════════════════════════════════
+function loadPatientsTab() {
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="section-header">
+      <div class="section-title">Patients</div>
+      <button class="btn btn-primary" onclick="openAddPatientModal()">
+        + Add Patient
+      </button>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+      <div class="search-bar" style="flex:1; min-width:200px;">
+        <input type="text" id="patient-search"
+          placeholder="Search by name, phone, or Patient ID..."
+          oninput="filterPatients()"
+        >
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <div id="patients-table-wrap">
+        <div class="loading"><div class="spinner"></div> Loading patients...</div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Patient Modal -->
+    <div class="modal-overlay" id="patient-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title" id="patient-modal-title">Add New Patient</div>
+          <button class="modal-close" onclick="closeModal('patient-modal')">✕</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="p-name" class="form-control" placeholder="Patient full name">
+          </div>
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="tel" id="p-phone" class="form-control" placeholder="01XXXXXXXXX">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="p-age" class="form-control" placeholder="Age in years">
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="p-gender" class="form-control">
+              <option value="">Select gender</option>
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="p-address" class="form-control" placeholder="Patient address (optional)">
+        </div>
+        <div class="form-group">
+          <label>Doctor Notes</label>
+          <textarea id="p-notes" class="form-control" placeholder="Internal notes (not visible to patient)"></textarea>
+        </div>
+        <input type="hidden" id="p-edit-id">
+        <div id="patient-modal-error" style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('patient-modal')">Cancel</button>
+          <button class="btn btn-primary" id="patient-save-btn" onclick="savePatient()">Save Patient</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Patient Details Modal -->
+    <div class="modal-overlay" id="patient-detail-modal">
+      <div class="modal" style="max-width:620px;">
+        <div class="modal-header">
+          <div class="modal-title" id="detail-modal-title">Patient Details</div>
+          <button class="modal-close" onclick="closeModal('patient-detail-modal')">✕</button>
+        </div>
+        <div id="patient-detail-content"></div>
+      </div>
+    </div>
+  `;
+
+  fetchPatients();
+}
+
+// সব patient fetch করা
+let _allPatients = [];
+function fetchPatients() {
+  const wrap = document.getElementById('patients-table-wrap');
+  if (wrap) wrap.innerHTML =
+    '<div class="loading"><div class="spinner"></div> Loading...</div>';
+
+  // ── FIX: Empty string query এর বদলে null পাঠানো হচ্ছে
+  // যাতে backend সব rows return করে, শুধু header নয় ──
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (r && r.patients) {
+        _allPatients = r.patients;
+      } else {
+        _allPatients = [];
+      }
+      renderPatientsTable(_allPatients);
+    })
+    .withFailureHandler(function(e) {
+      console.error('Patient fetch error:', e);
+      if (wrap) wrap.innerHTML =
+        '<div style="color:var(--red);padding:16px;font-size:13px;">Error: ' +
+        (e.message || 'Could not load patients') + '</div>';
+    })
+    .searchPatients(_session.token, null);
+}
+
+function filterPatients() {
+  const q = document.getElementById('patient-search').value.toLowerCase();
+  const filtered = _allPatients.filter(p =>
+    (p.FullName || '').toLowerCase().includes(q) ||
+    (p.Phone || '').includes(q) ||
+    (p.PatientID || '').toLowerCase().includes(q)
+  );
+  renderPatientsTable(filtered);
+}
+
+function renderPatientsTable(patients) {
+  const wrap = document.getElementById('patients-table-wrap');
+  if (!wrap) return;
+
+  if (!patients.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>No patients found.</p></div>';
+    return;
+  }
+
+  const rows = patients.map(p => `
+    <tr>
+      <td><code style="color:var(--ind2);font-size:12px;">${p.PatientID || '—'}</code></td>
+      <td><strong>${p.FullName || '—'}</strong></td>
+      <td>${p.Phone || '—'}</td>
+      <td>${p.Age || '—'}</td>
+      <td>${p.Gender || '—'}</td>
+      <td>${formatDate(p.RegisteredDate)}</td>
+      <td>${formatDate(p.LastVisit) || 'Never'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-outline btn-xs"
+          onclick='viewPatient(${JSON.stringify(p)})'>View</button>
+        <button class="btn btn-outline btn-xs" style="margin-left:4px;"
+          onclick='editPatient(${JSON.stringify(p)})'>Edit</button>
+        <button class="btn btn-outline btn-xs" style="margin-left:4px;"
+          onclick="uploadTestForPatient('${p.PatientID}','${p.FullName}')">Upload Test</button>
+      </td>
+    </tr>`).join('');
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Patient ID</th><th>Name</th><th>Phone</th>
+          <th>Age</th><th>Gender</th><th>Registered</th>
+          <th>Last Visit</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="padding:12px 0 0;font-size:12px;color:var(--sil);">
+      Showing ${patients.length} patient(s)
+    </div>
+  `;
+}
+
+// Add Patient Modal খোলা
+function openAddPatientModal() {
+  document.getElementById('patient-modal-title').textContent = 'Add New Patient';
+  ['p-name','p-phone','p-age','p-address','p-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('p-gender').value = '';
+  document.getElementById('p-edit-id').value = '';
+  document.getElementById('patient-modal-error').style.display = 'none';
+  openModal('patient-modal');
+}
+
+// Edit Patient Modal খোলা
+function editPatient(p) {
+  document.getElementById('patient-modal-title').textContent = 'Edit Patient — ' + p.PatientID;
+  document.getElementById('p-name').value    = p.FullName || '';
+  document.getElementById('p-phone').value   = p.Phone || '';
+  document.getElementById('p-age').value     = p.Age || '';
+  document.getElementById('p-gender').value  = p.Gender || '';
+  document.getElementById('p-address').value = p.Address || '';
+  document.getElementById('p-notes').value   = p.Notes || '';
+  document.getElementById('p-edit-id').value = p.PatientID || '';
+  document.getElementById('patient-modal-error').style.display = 'none';
+  openModal('patient-modal');
+}
+
+// Save (Add or Edit)
+function savePatient() {
+  const editId  = document.getElementById('p-edit-id').value;
+  const name    = document.getElementById('p-name').value.trim();
+  const phone   = document.getElementById('p-phone').value.trim();
+  const errEl   = document.getElementById('patient-modal-error');
+  errEl.style.display = 'none';
+
+  if (!name || !phone) {
+    errEl.textContent = 'Name and phone are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('patient-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  const data = {
+    fullName: name, phone,
+    age:     document.getElementById('p-age').value,
+    gender:  document.getElementById('p-gender').value,
+    address: document.getElementById('p-address').value,
+    notes:   document.getElementById('p-notes').value,
+  };
+
+  if (editId) {
+    // Edit existing
+    google.script.run
+      .withSuccessHandler(function(r) {
+        btn.disabled = false; btn.textContent = 'Save Patient';
+        if (r.success) {
+          closeModal('patient-modal');
+          showToast(r.message, 'success');
+          fetchPatients();
+        } else {
+          errEl.textContent = r.message; errEl.style.display = 'block';
+        }
+      })
+      .withFailureHandler(function(e) {
+        btn.disabled = false; btn.textContent = 'Save Patient';
+        errEl.textContent = e.message || 'Error saving.';
+        errEl.style.display = 'block';
+      })
+      .editPatient(_session.token, editId, data);
+  } else {
+    // New patient
+    google.script.run
+      .withSuccessHandler(function(r) {
+        btn.disabled = false; btn.textContent = 'Save Patient';
+        if (r.success) {
+          closeModal('patient-modal');
+          showToast('Patient saved. ID: ' + r.patientId, 'success');
+          fetchPatients();
+        } else {
+          errEl.textContent = r.message; errEl.style.display = 'block';
+        }
+      })
+      .withFailureHandler(function(e) {
+        btn.disabled = false; btn.textContent = 'Save Patient';
+        errEl.textContent = e.message || 'Error saving.';
+        errEl.style.display = 'block';
+      })
+      .createPatient(data);
+  }
+}
+
+// Patient detail view
+function viewPatient(p) {
+  document.getElementById('detail-modal-title').textContent =
+    p.FullName + ' — ' + p.PatientID;
+  document.getElementById('patient-detail-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      ${[['Patient ID', p.PatientID],['Phone', p.Phone],
+         ['Age', p.Age || '—'],['Gender', p.Gender || '—'],
+         ['Registered', formatDate(p.RegisteredDate)],
+         ['Last Visit', formatDate(p.LastVisit) || 'Never'],
+         ['Address', p.Address || '—']].map(([k,v]) => `
+        <div>
+          <div style="font-size:11px;color:var(--sil);font-weight:600;
+                      text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">${k}</div>
+          <div style="font-size:14px;color:var(--wht);">${v}</div>
+        </div>`).join('')}
+    </div>
+    ${p.Notes ? `
+    <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px;">
+      <div style="font-size:11px;color:var(--sil);font-weight:600;margin-bottom:6px;">DOCTOR NOTES</div>
+      <div style="font-size:13px;color:var(--wht);">${p.Notes}</div>
+    </div>` : ''}
+    <div class="modal-footer" style="margin-top:16px;">
+      <button class="btn btn-outline"
+        onclick="closeModal('patient-detail-modal')">Close</button>
+      <button class="btn btn-primary"
+        onclick="closeModal('patient-detail-modal');editPatient(${JSON.stringify(p)})">
+        Edit Patient</button>
+      <button class="btn btn-gold"
+        onclick="closeModal('patient-detail-modal');uploadTestForPatient('${p.PatientID}','${p.FullName}')">
+        Upload Test</button>
+    </div>
+  `;
+  openModal('patient-detail-modal');
+}
+
+// ═══════════════════════════════════════════════
+// TEST RECORDS TAB
+// ═══════════════════════════════════════════════
+let _uploadTargetId = '';
+let _uploadTargetName = '';
+
+function uploadTestForPatient(patientId, patientName) {
+  _uploadTargetId   = patientId;
+  _uploadTargetName = patientName;
+  document.getElementById('upload-patient-label').textContent =
+    patientId + ' — ' + patientName;
+  ['upload-testname','upload-testdate','upload-remarks'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('upload-file-input').value = '';
+  document.getElementById('upload-error').style.display = 'none';
+  openModal('upload-modal');
+}
+
+function loadTestRecordsTab() {
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <!-- Pending Approvals Section -->
+    <div id="pending-section" style="margin-bottom:24px;">
+      <div class="section-header">
+        <div class="section-title">Pending Approvals</div>
+      </div>
+      <div id="pending-list">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- All Records Section -->
+    <div class="section-header">
+      <div class="section-title">All Test Records</div>
+      <button class="btn btn-primary" onclick="openUploadModalGeneral()">
+        + Upload Test Result
+      </button>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <div id="test-records-table">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- Upload Modal (Admin) -->
+    <div class="modal-overlay" id="upload-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">Upload Test Result</div>
+          <button class="modal-close" onclick="closeModal('upload-modal')">✕</button>
+        </div>
+
+        <div style="background:rgba(79,70,229,0.08);border:1px solid var(--bd);
+                    border-radius:8px;padding:10px 14px;margin-bottom:16px;
+                    font-size:13px;color:var(--ind2);">
+          Patient: <strong id="upload-patient-label">—</strong>
+        </div>
+
+        <div class="form-group">
+          <label>Patient ID (if not pre-filled)</label>
+          <input type="text" id="upload-pid-manual" class="form-control"
+            placeholder="e.g. PT-2026-0001 (optional if opened from Patient)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Test Name *</label>
+            <input type="text" id="upload-testname" class="form-control"
+              placeholder="e.g. Blood Test, X-Ray">
+          </div>
+          <div class="form-group">
+            <label>Test Date *</label>
+            <input type="date" id="upload-testdate" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>File (PDF or Image) *</label>
+          <input type="file" id="upload-file-input"
+            accept=".pdf,.jpg,.jpeg,.png"
+            class="form-control" style="padding:8px;">
+        </div>
+        <div class="form-group">
+          <label>Remarks (optional)</label>
+          <textarea id="upload-remarks" class="form-control"
+            placeholder="Any notes about this test..."></textarea>
+        </div>
+        <div id="upload-progress" style="display:none;margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--sil);margin-bottom:6px;">
+            Uploading file... please wait.
+          </div>
+          <div style="height:4px;background:var(--bd);border-radius:2px;overflow:hidden;">
+            <div style="height:100%;background:var(--ind);width:60%;
+                        animation:progpulse 1s ease-in-out infinite alternate;">
+            </div>
+          </div>
+        </div>
+        <style>@keyframes progpulse{from{width:30%}to{width:90%}}</style>
+        <div id="upload-error"
+          style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('upload-modal')">Cancel</button>
+          <button class="btn btn-primary" id="upload-save-btn" onclick="submitAdminUpload()">
+            Upload & Approve
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reject Reason Modal -->
+    <div class="modal-overlay" id="reject-modal">
+      <div class="modal" style="max-width:420px;">
+        <div class="modal-header">
+          <div class="modal-title">Reject Upload</div>
+          <button class="modal-close" onclick="closeModal('reject-modal')">✕</button>
+        </div>
+        <div style="font-size:13px;color:var(--sil);margin-bottom:16px;">
+          This test result will be marked as Rejected and hidden from the patient.
+        </div>
+        <div class="form-group">
+          <label>Reason for rejection</label>
+          <textarea id="reject-reason" class="form-control"
+            placeholder="e.g. Wrong file, wrong patient..."></textarea>
+        </div>
+        <input type="hidden" id="reject-record-id">
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('reject-modal')">Cancel</button>
+          <button class="btn btn-danger" onclick="submitReject()">Confirm Reject</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  fetchPendingApprovals();
+  fetchAllTestRecords();
+}
+
+function openUploadModalGeneral() {
+  _uploadTargetId   = '';
+  _uploadTargetName = '';
+  document.getElementById('upload-patient-label').textContent = '(enter Patient ID below)';
+  document.getElementById('upload-pid-manual').value = '';
+  ['upload-testname','upload-testdate','upload-remarks'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('upload-file-input').value = '';
+  document.getElementById('upload-error').style.display = 'none';
+  openModal('upload-modal');
+}
+
+function fetchPendingApprovals() {
+  google.script.run
+    .withSuccessHandler(renderPendingApprovals)
+    .withFailureHandler(function(e) {
+      document.getElementById('pending-list').innerHTML =
+        '<p style="color:var(--red);font-size:13px;">Error loading pending approvals.</p>';
+    })
+    .getPendingApprovals(_session.token);
+}
+
+function renderPendingApprovals(r) {
+  const el = document.getElementById('pending-list');
+  if (!el) return;
+
+  if (!r.pendingRecords || r.pendingRecords.length === 0) {
+    el.innerHTML = `
+      <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);
+                  border-radius:10px;padding:14px 16px;font-size:13px;color:var(--green);
+                  display:flex;align-items:center;gap:8px;">
+        ✓ No pending approvals
+      </div>`;
+    // Update nav badge
+    const dot = document.getElementById('pending-count');
+    if (dot) dot.style.display = 'none';
+    return;
+  }
+
+  // Update nav badge
+  const dot = document.getElementById('pending-count');
+  if (dot) { dot.textContent = r.count; dot.style.display = 'inline-flex'; }
+
+  el.innerHTML = r.pendingRecords.map(rec => `
+    <div style="background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.25);
+                border-radius:10px;padding:16px;margin-bottom:12px;
+                display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:13px;font-weight:600;color:var(--wht);margin-bottom:4px;">
+          ${rec.TestName || 'Unknown Test'}
+        </div>
+        <div style="font-size:12px;color:var(--sil);">
+          Patient: <strong>${rec.PatientID}</strong> ·
+          Date: ${formatDate(rec.TestDate)} ·
+          Uploaded by: ${rec.UploadedBy}
+        </div>
+        <div style="font-size:11px;color:var(--sil2);margin-top:4px;">
+          Record ID: ${rec.RecordID}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        <a href="${rec.FileLink}" target="_blank" class="btn btn-outline btn-sm">
+          👁 View File
+        </a>
+        <button class="btn btn-gold btn-sm"
+          onclick="approveRecord('${rec.RecordID}')">✓ Approve</button>
+        <button class="btn btn-danger btn-sm"
+          onclick="openRejectModal('${rec.RecordID}')">✕ Reject</button>
+      </div>
+    </div>`).join('');
+}
+
+function approveRecord(recordId) {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) { fetchPendingApprovals(); fetchAllTestRecords(); }
+    })
+    .withFailureHandler(e => showToast(e.message || 'Error', 'error'))
+    .reviewTestUpload(_session.token, recordId, 'Approved', '');
+}
+
+function openRejectModal(recordId) {
+  document.getElementById('reject-record-id').value = recordId;
+  document.getElementById('reject-reason').value = '';
+  openModal('reject-modal');
+}
+
+function submitReject() {
+  const recordId = document.getElementById('reject-record-id').value;
+  const reason   = document.getElementById('reject-reason').value.trim();
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      closeModal('reject-modal');
+      if (r.success) { fetchPendingApprovals(); fetchAllTestRecords(); }
+    })
+    .reviewTestUpload(_session.token, recordId, 'Rejected', reason);
+}
+
+function fetchAllTestRecords() {
+  // শুধু searchPatients-এর মতো সব TestRecords fetch করা
+  // Backend-এ একটা getAllTestRecords() function লাগবে — নিচে WebApp.gs patch-এ আছে
+  google.script.run
+    .withSuccessHandler(renderAllTestRecords)
+    .withFailureHandler(function() {
+      const el = document.getElementById('test-records-table');
+      if (el) el.innerHTML = '<p style="color:var(--sil);padding:12px;">No records yet.</p>';
+    })
+    .getAllTestRecords(_session.token);
+}
+
+function renderAllTestRecords(r) {
+  const el = document.getElementById('test-records-table');
+  if (!el) return;
+  if (!r.records || r.records.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🧪</div><p>No test records yet.</p></div>';
+    return;
+  }
+  el.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Patient ID</th><th>Test</th><th>Date</th>
+          <th>Uploaded By</th><th>Status</th><th>File</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${r.records.map(rec => `
+          <tr>
+            <td><code style="font-size:11px;color:var(--sil)">${rec.RecordID}</code></td>
+            <td><code style="color:var(--ind2);font-size:12px;">${rec.PatientID}</code></td>
+            <td>${rec.TestName || '—'}</td>
+            <td>${formatDate(rec.TestDate)}</td>
+            <td style="font-size:12px;color:var(--sil);">${rec.UploadedBy || '—'}</td>
+            <td><span class="badge badge-${(rec.Status||'').toLowerCase().replace(' ','')}">${rec.Status || '—'}</span></td>
+            <td>
+              ${rec.FileLink ? `<a href="${rec.FileLink}" target="_blank"
+                class="btn btn-outline btn-xs">View</a>` : '—'}
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// Admin file upload (base64 encoding)
+function submitAdminUpload() {
+  const patientId = _uploadTargetId ||
+    document.getElementById('upload-pid-manual').value.trim();
+  const testName  = document.getElementById('upload-testname').value.trim();
+  const testDate  = document.getElementById('upload-testdate').value;
+  const remarks   = document.getElementById('upload-remarks').value.trim();
+  const fileInput = document.getElementById('upload-file-input');
+  const errEl     = document.getElementById('upload-error');
+  errEl.style.display = 'none';
+
+  if (!patientId) { errEl.textContent = 'Patient ID is required.'; errEl.style.display = 'block'; return; }
+  if (!testName)  { errEl.textContent = 'Test name is required.';  errEl.style.display = 'block'; return; }
+  if (!testDate)  { errEl.textContent = 'Test date is required.';  errEl.style.display = 'block'; return; }
+  if (!fileInput.files[0]) { errEl.textContent = 'Please select a file.'; errEl.style.display = 'block'; return; }
+
+  const file = fileInput.files[0];
+  if (file.size > 5 * 1024 * 1024) {
+    errEl.textContent = 'File too large. Maximum size is 5MB.';
+    errEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('upload-save-btn');
+  btn.disabled = true; btn.textContent = 'Uploading...';
+  document.getElementById('upload-progress').style.display = 'block';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result.split(',')[1];
+    google.script.run
+      .withSuccessHandler(function(r) {
+        btn.disabled = false; btn.textContent = 'Upload & Approve';
+        document.getElementById('upload-progress').style.display = 'none';
+        if (r.success) {
+          closeModal('upload-modal');
+          showToast('Test result uploaded & approved.', 'success');
+          fetchAllTestRecords();
+          fetchPendingApprovals();
+        } else {
+          errEl.textContent = r.message; errEl.style.display = 'block';
+        }
+      })
+      .withFailureHandler(function(e2) {
+        btn.disabled = false; btn.textContent = 'Upload & Approve';
+        document.getElementById('upload-progress').style.display = 'none';
+        errEl.textContent = e2.message || 'Upload failed.';
+        errEl.style.display = 'block';
+      })
+      .adminUploadTestResult(
+        _session.token,
+        patientId,
+        { base64, mimeType: file.type, fileName: file.name, testName, testDate, remarks },
+        _session.role === 'DOCTOR' ? 'Doctor' : 'Receptionist'
+      );
+  };
+  reader.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════════
+// APPOINTMENTS TAB
+// ═══════════════════════════════════════════════
+function loadAppointmentsTab() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('content').innerHTML = `
+    <div class="section-header">
+      <div class="section-title">Appointments</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="date" id="appt-date-filter" class="form-control"
+          style="width:auto;" value="${today}" onchange="fetchAppointments()">
+        <button class="btn btn-outline btn-sm" onclick="
+          document.getElementById('appt-date-filter').value='';fetchAppointments()">
+          Show All
+        </button>
+      </div>
+    </div>
+
+    <!-- Available Slots Widget -->
+    <div class="card" style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+        <div style="font-size:14px;font-weight:600;">Available Slots —</div>
+        <input type="date" id="slot-date-input" class="form-control"
+          style="width:auto;" value="${today}">
+        <button class="btn btn-outline btn-sm" onclick="fetchAvailableSlots()">Check Slots</button>
+      </div>
+      <div id="slots-display" style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:13px;color:var(--sil);">Select a date and click Check Slots.</span>
+      </div>
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="card" style="overflow-x:auto;">
+      <div id="appt-table-wrap">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- Book Appointment Modal (Admin-side) -->
+    <div class="modal-overlay" id="book-modal">
+      <div class="modal" style="max-width:560px;">
+        <div class="modal-header">
+          <div class="modal-title">Book Appointment</div>
+          <button class="modal-close" onclick="closeModal('book-modal')">✕</button>
+        </div>
+        <div style="font-size:12px;color:var(--sil);margin-bottom:16px;">
+          If the patient doesn't have an ID yet, fill in their details — a new Patient ID will be created automatically.
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="bk-name" class="form-control" placeholder="Patient name">
+          </div>
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="tel" id="bk-phone" class="form-control" placeholder="01XXXXXXXXX">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="bk-date" class="form-control"
+              value="${today}" onchange="fetchSlotsForBooking()">
+          </div>
+          <div class="form-group">
+            <label>Time Slot *</label>
+            <select id="bk-slot" class="form-control">
+              <option value="">Select date first</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="bk-age" class="form-control" placeholder="Age">
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="bk-gender" class="form-control">
+              <option value="">—</option>
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Reason / Chief Complaint</label>
+          <textarea id="bk-reason" class="form-control" placeholder="Brief description..."></textarea>
+        </div>
+        <div id="book-error"
+          style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('book-modal')">Cancel</button>
+          <button class="btn btn-primary" id="book-save-btn" onclick="submitBooking()">
+            Confirm Booking
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  fetchAppointments();
+}
+
+function fetchAppointments() {
+  const dateVal = document.getElementById('appt-date-filter') ?
+    document.getElementById('appt-date-filter').value : '';
+  const wrap = document.getElementById('appt-table-wrap');
+  if (wrap) wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  google.script.run
+    .withSuccessHandler(renderAppointmentsTable)
+    .withFailureHandler(showError)
+    .getAppointments(_session.token, dateVal || null);
+}
+
+function renderAppointmentsTable(r) {
+  const wrap = document.getElementById('appt-table-wrap');
+  if (!wrap) return;
+
+  if (!r.appointments || r.appointments.length === 0) {
+    wrap.innerHTML = `
+      <div class="section-header" style="margin-bottom:0;">
+        <div class="empty-state" style="padding:32px;">
+          <div class="empty-icon">📅</div><p>No appointments found.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openBookModal()">+ Book Appointment</button>
+      </div>`;
+    return;
+  }
+
+  const rows = r.appointments.map(a => `
+    <tr>
+      <td><code style="color:var(--ind2);font-size:11px;">${a.AppointmentID}</code></td>
+      <td><code style="color:var(--ind2);font-size:12px;">${a.PatientID}</code></td>
+      <td><strong>${formatDate(a.Date)}</strong></td>
+      <td>${a.TimeSlot || '—'}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+        ${a.Reason || '—'}</td>
+      <td><span class="badge badge-${(a.Status||'').toLowerCase()}">${a.Status}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-outline btn-xs"
+          onclick="changeApptStatus('${a.AppointmentID}','Confirmed')">Confirm</button>
+        <button class="btn btn-outline btn-xs" style="margin-left:4px;"
+          onclick="changeApptStatus('${a.AppointmentID}','Completed')">Complete</button>
+        <button class="btn btn-danger btn-xs" style="margin-left:4px;"
+          onclick="changeApptStatus('${a.AppointmentID}','Cancelled')">Cancel</button>
+      </td>
+    </tr>`).join('');
+
+  wrap.innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+      <button class="btn btn-primary btn-sm" onclick="openBookModal()">+ Book Appointment</button>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Appt ID</th><th>Patient ID</th><th>Date</th>
+          <th>Time</th><th>Reason</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="padding:12px 0 0;font-size:12px;color:var(--sil);">
+      ${r.count} appointment(s)
+    </div>`;
+}
+
+function changeApptStatus(apptId, status) {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) fetchAppointments();
+    })
+    .updateAppointmentStatus(_session.token, apptId, status);
+}
+
+function fetchAvailableSlots() {
+  const dateVal = document.getElementById('slot-date-input').value;
+  if (!dateVal) { showToast('Please select a date.', 'error'); return; }
+  const display = document.getElementById('slots-display');
+  display.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div>';
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.slots || r.slots.length === 0) {
+        display.innerHTML = `<span style="font-size:13px;color:var(--sil);">
+          ${r.message || 'No available slots.'}</span>`;
+        return;
+      }
+      display.innerHTML = r.slots.map(s => `
+        <span style="background:rgba(79,70,229,0.12);border:1px solid var(--bd2);
+                     border-radius:6px;padding:4px 10px;font-size:12px;
+                     color:var(--ind2);font-weight:500;">${s}</span>`).join('');
+    })
+    .getAvailableSlots(dateVal);
+}
+
+function openBookModal() {
+  ['bk-name','bk-phone','bk-reason'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('bk-age').value = '';
+  document.getElementById('bk-gender').value = '';
+  document.getElementById('bk-slot').innerHTML = '<option value="">Select date first</option>';
+  document.getElementById('book-error').style.display = 'none';
+  fetchSlotsForBooking();
+  openModal('book-modal');
+}
+
+function fetchSlotsForBooking() {
+  const dateVal = document.getElementById('bk-date').value;
+  const slotSel = document.getElementById('bk-slot');
+  if (!dateVal || !slotSel) return;
+  slotSel.innerHTML = '<option value="">Loading...</option>';
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.slots || r.slots.length === 0) {
+        slotSel.innerHTML = `<option value="">No slots available — ${r.message || 'clinic closed'}</option>`;
+        return;
+      }
+      slotSel.innerHTML = '<option value="">Select time slot</option>' +
+        r.slots.map(s => `<option value="${s}">${s}</option>`).join('');
+    })
+    .getAvailableSlots(dateVal);
+}
+
+function submitBooking() {
+  const name   = document.getElementById('bk-name').value.trim();
+  const phone  = document.getElementById('bk-phone').value.trim();
+  const date   = document.getElementById('bk-date').value;
+  const slot   = document.getElementById('bk-slot').value;
+  const errEl  = document.getElementById('book-error');
+  errEl.style.display = 'none';
+
+  if (!name || !phone || !date || !slot) {
+    errEl.textContent = 'Name, phone, date, and time slot are required.';
+    errEl.style.display = 'block'; return;
+  }
+  const btn = document.getElementById('book-save-btn');
+  btn.disabled = true; btn.textContent = 'Booking...';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      btn.disabled = false; btn.textContent = 'Confirm Booking';
+      if (r.success) {
+        closeModal('book-modal');
+        showToast('Booked! Patient ID: ' + r.patientId, 'success');
+        fetchAppointments();
+      } else {
+        errEl.textContent = r.message; errEl.style.display = 'block';
+      }
+    })
+    .withFailureHandler(function(e) {
+      btn.disabled = false; btn.textContent = 'Confirm Booking';
+      errEl.textContent = e.message || 'Booking failed.';
+      errEl.style.display = 'block';
+    })
+    .bookAppointment({
+      fullName: name, phone,
+      age:    document.getElementById('bk-age').value,
+      gender: document.getElementById('bk-gender').value,
+      date, timeSlot: slot,
+      reason: document.getElementById('bk-reason').value,
+    });
+}
+
+// ═══════════════════════════════════════════════
+// FINANCE TAB (Doctor-only)
+// ═══════════════════════════════════════════════
+function loadFinanceTab() {
+  const now   = new Date();
+  const year  = now.getFullYear();
+  const month = now.getMonth() + 1;
+
+  document.getElementById('content').innerHTML = `
+    <!-- Monthly Summary -->
+    <div id="finance-summary-wrap" style="margin-bottom:20px;">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Add Entry + Table -->
+    <div class="section-header">
+      <div class="section-title">Finance Entries</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="date" id="fin-start" class="form-control" style="width:auto;">
+        <input type="date" id="fin-end"   class="form-control" style="width:auto;">
+        <button class="btn btn-outline btn-sm" onclick="fetchFinanceEntries()">Filter</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddFinanceModal()">+ Add Entry</button>
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <div id="finance-table-wrap">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- Add Finance Entry Modal -->
+    <div class="modal-overlay" id="finance-modal">
+      <div class="modal" style="max-width:480px;">
+        <div class="modal-header">
+          <div class="modal-title">Add Finance Entry</div>
+          <button class="modal-close" onclick="closeModal('finance-modal')">✕</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Type *</label>
+            <select id="fin-type" class="form-control" onchange="loadFinanceCategoryOptions()">
+              <option value="">Select type</option>
+              <option>Income</option><option>Expense</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="fin-date" class="form-control"
+              value="${new Date().toISOString().split('T')[0]}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="fin-cat" class="form-control">
+              <option value="">Select type first</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount *</label>
+            <input type="number" id="fin-amount" class="form-control" placeholder="0.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Patient ID (optional — for income entries)</label>
+          <input type="text" id="fin-pid" class="form-control" placeholder="PT-2026-XXXX">
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="fin-notes" class="form-control" placeholder="Optional notes..."></textarea>
+        </div>
+        <div id="finance-error"
+          style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('finance-modal')">Cancel</button>
+          <button class="btn btn-primary" id="finance-save-btn" onclick="submitFinanceEntry()">
+            Save Entry
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  fetchMonthlySummary(year, month);
+  fetchFinanceEntries();
+}
+
+function fetchMonthlySummary(year, month) {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      const wrap = document.getElementById('finance-summary-wrap');
+      if (!wrap) return;
+      if (!r.success) { wrap.innerHTML = ''; return; }
+      const currency = 'BDT';
+      wrap.innerHTML = `
+        <div class="stat-grid" style="margin-bottom:0;">
+          <div class="stat-card good">
+            <div class="stat-number">${currency} ${r.totalIncome.toLocaleString()}</div>
+            <div class="stat-label">Income — ${getMonthName(month)} ${year}</div>
+          </div>
+          <div class="stat-card alert">
+            <div class="stat-number">${currency} ${r.totalExpense.toLocaleString()}</div>
+            <div class="stat-label">Expense — ${getMonthName(month)} ${year}</div>
+          </div>
+          <div class="stat-card ${r.netProfit >= 0 ? 'good' : 'alert'}">
+            <div class="stat-number">${currency} ${r.netProfit.toLocaleString()}</div>
+            <div class="stat-label">Net Profit</div>
+          </div>
+        </div>`;
+    })
+    .withFailureHandler(function() {
+      const wrap = document.getElementById('finance-summary-wrap');
+      if (wrap) wrap.innerHTML = '';
+    })
+    .getMonthlyFinanceSummary(_session.token, year, month);
+}
+
+function fetchFinanceEntries() {
+  const start = document.getElementById('fin-start') ?
+    document.getElementById('fin-start').value : '';
+  const end   = document.getElementById('fin-end') ?
+    document.getElementById('fin-end').value : '';
+  const wrap  = document.getElementById('finance-table-wrap');
+  if (wrap) wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  google.script.run
+    .withSuccessHandler(renderFinanceTable)
+    .withFailureHandler(showError)
+    .getFinanceEntries(_session.token, start || null, end || null);
+}
+
+function renderFinanceTable(r) {
+  const wrap = document.getElementById('finance-table-wrap');
+  if (!wrap) return;
+  if (!r.entries || r.entries.length === 0) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon">💰</div><p>No entries yet.</p></div>';
+    return;
+  }
+  const rows = [...r.entries].reverse().map(e => `
+    <tr>
+      <td><code style="font-size:11px;color:var(--sil)">${e.EntryID}</code></td>
+      <td>${formatDate(e.Date)}</td>
+      <td><span class="badge ${e.Type==='Income'?'badge-approved':'badge-cancelled'}">${e.Type||'—'}</span></td>
+      <td>${e.Category||'—'}</td>
+      <td style="font-size:12px;color:var(--sil)">${e.PatientID||'—'}</td>
+      <td style="font-weight:600;color:${e.Type==='Income'?'var(--green)':'var(--red)'};">
+        ${e.Type==='Expense'?'-':''}${(e.Amount||0).toLocaleString()}</td>
+      <td style="font-size:12px;color:var(--sil)">${e.Notes||'—'}</td>
+    </tr>`).join('');
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Date</th><th>Type</th><th>Category</th>
+          <th>Patient</th><th>Amount</th><th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="padding:12px 0 0;font-size:12px;color:var(--sil);">${r.count} entries</div>`;
+}
+
+// Finance category dropdown dynamic loading
+let _activeCategories = {};
+function loadFinanceCategoryOptions() {
+  const type   = document.getElementById('fin-type').value;
+  const catSel = document.getElementById('fin-cat');
+  if (!type) {
+    catSel.innerHTML = '<option value="">Select type first</option>';
+    return;
+  }
+  catSel.innerHTML = '<option value="">Loading...</option>';
+
+  // ── FIX: getAllCategories এর বদলে dedicated function use করা হচ্ছে
+  // যেটা Doctor AND Receptionist দুজনেই call করতে পারবে ──
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.success || !r.values.length) {
+        catSel.innerHTML = '<option value="">No categories found</option>';
+        return;
+      }
+      catSel.innerHTML = '<option value="">Select category</option>' +
+        r.values.map(function(v) {
+          return '<option value="' + v + '">' + v + '</option>';
+        }).join('');
+    })
+    .withFailureHandler(function(e) {
+      catSel.innerHTML = '<option value="">Error loading</option>';
+      console.error('Category load error:', e);
+    })
+    .getActiveCategoryValuesForGroup(_session.token, 'FinanceCategory');
+}
+
+function populateCatDropdown(selectEl, values) {
+  selectEl.innerHTML = '<option value="">Select category</option>' +
+    (values || []).map(v => `<option value="${v}">${v}</option>`).join('');
+}
+
+function openAddFinanceModal() {
+  ['fin-type','fin-cat','fin-pid','fin-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fin-amount').value = '';
+  document.getElementById('fin-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('fin-cat').innerHTML = '<option value="">Select type first</option>';
+  document.getElementById('finance-error').style.display = 'none';
+  openModal('finance-modal');
+}
+
+function submitFinanceEntry() {
+  const type   = document.getElementById('fin-type').value;
+  const cat    = document.getElementById('fin-cat').value;
+  const amount = document.getElementById('fin-amount').value;
+  const errEl  = document.getElementById('finance-error');
+  errEl.style.display = 'none';
+
+  if (!type || !cat || !amount) {
+    errEl.textContent = 'Type, category, and amount are required.';
+    errEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('finance-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      btn.disabled = false; btn.textContent = 'Save Entry';
+      if (r.success) {
+        closeModal('finance-modal');
+        showToast(r.message, 'success');
+        fetchFinanceEntries();
+        const now = new Date();
+        fetchMonthlySummary(now.getFullYear(), now.getMonth()+1);
+      } else {
+        errEl.textContent = r.message; errEl.style.display = 'block';
+      }
+    })
+    .withFailureHandler(function(e) {
+      btn.disabled = false; btn.textContent = 'Save Entry';
+      errEl.textContent = e.message || 'Error saving.';
+      errEl.style.display = 'block';
+    })
+    .addFinanceEntry(_session.token, {
+      date:      document.getElementById('fin-date').value,
+      type,
+      category:  cat,
+      amount:    parseFloat(amount),
+      patientId: document.getElementById('fin-pid').value.trim(),
+      notes:     document.getElementById('fin-notes').value.trim(),
+    });
+}
+
+function getMonthName(m) {
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1];
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS & CATEGORIES TAB (Doctor-only)
+// ═══════════════════════════════════════════════
+function loadCategoriesTab() {
+  document.getElementById('content').innerHTML = `
+
+    <!-- Password Change Section -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="section-header" style="margin-bottom:16px;">
+        <div class="section-title">Password Management</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--ind2);">
+            Doctor Password
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="new-doc-pass" class="form-control"
+              placeholder="New doctor password (min 6 chars)">
+            <button class="btn btn-outline btn-sm" style="flex-shrink:0;"
+              onclick="submitPasswordChange('DOCTOR')">Update</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--sil);">
+            Receptionist Password
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="new-rec-pass" class="form-control"
+              placeholder="New receptionist password (min 6 chars)">
+            <button class="btn btn-outline btn-sm" style="flex-shrink:0;"
+              onclick="submitPasswordChange('RECEPTIONIST')">Update</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clinic Hours Settings -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="section-header" style="margin-bottom:16px;">
+        <div class="section-title">Clinic Settings</div>
+        <button class="btn btn-primary btn-sm" id="hours-save-btn"
+          onclick="saveClinicHours()">Save Changes</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+        <div class="form-group" style="margin:0;">
+          <label>Opening Time</label>
+          <input type="time" id="set-open" class="form-control" value="09:00">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Closing Time</label>
+          <input type="time" id="set-close" class="form-control" value="20:00">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Slot Duration (minutes)</label>
+          <input type="number" id="set-slot" class="form-control"
+            value="20" min="5" max="120">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Working Days</label>
+          <input type="text" id="set-days" class="form-control"
+            value="Sat,Sun,Mon,Tue,Wed"
+            placeholder="Sat,Sun,Mon,Tue,Wed">
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories Manager -->
+    <div class="section-header">
+      <div class="section-title">Categories Manager</div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;
+                    color:var(--sil);cursor:pointer;">
+        <input type="checkbox" id="show-deleted-toggle"
+          onchange="toggleDeletedView()">
+        Show Deleted
+      </label>
+    </div>
+
+    <div id="categories-wrap">
+      <div class="loading"><div class="spinner"></div> Loading categories...</div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal-overlay" id="cat-add-modal">
+      <div class="modal" style="max-width:400px;">
+        <div class="modal-header">
+          <div class="modal-title">Add Category Value</div>
+          <button class="modal-close" onclick="closeModal('cat-add-modal')">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Group</label>
+          <input type="text" id="cat-group-input" class="form-control"
+            readonly style="color:var(--ind2);">
+        </div>
+        <div class="form-group">
+          <label>New Value *</label>
+          <input type="text" id="cat-value-input" class="form-control"
+            placeholder="Enter new value...">
+        </div>
+        <div id="cat-add-error"
+          style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('cat-add-modal')">Cancel</button>
+          <button class="btn btn-primary" onclick="submitAddCategory()">Add</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  loadClinicHours();
+  fetchCategories();
+}
+
+// ── Password change submit ──
+function submitPasswordChange(userType) {
+  const inputId   = userType === 'RECEPTIONIST' ? 'new-rec-pass' : 'new-doc-pass';
+  const newPass   = document.getElementById(inputId).value.trim();
+
+  if (!newPass || newPass.length < 6) {
+    showToast('Password must be at least 6 characters.', 'error');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) document.getElementById(inputId).value = '';
+    })
+    .withFailureHandler(function(e) {
+      showToast(e.message || 'Error changing password.', 'error');
+    })
+    .changePassword(_session.token, userType, newPass);
+}
+
+function loadClinicHours() {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.success) return;
+      if (document.getElementById('set-open'))
+        document.getElementById('set-open').value  = r.openingTime || '09:00';
+      if (document.getElementById('set-close'))
+        document.getElementById('set-close').value = r.closingTime || '20:00';
+      if (document.getElementById('set-slot'))
+        document.getElementById('set-slot').value  = r.slotDuration || '20';
+      if (document.getElementById('set-days'))
+        document.getElementById('set-days').value  = r.workingDays || 'Sat,Sun,Mon,Tue,Wed';
+    })
+    .getClinicHours(_session.token);
+}
+
+function saveClinicHours() {
+  const btn = document.getElementById('hours-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  google.script.run
+    .withSuccessHandler(function(r) {
+      btn.disabled = false; btn.textContent = 'Save Changes';
+      showToast(r.message, r.success ? 'success' : 'error');
+    })
+    .withFailureHandler(function(e) {
+      btn.disabled = false; btn.textContent = 'Save Changes';
+      showToast(e.message || 'Error saving settings.', 'error');
+    })
+    .updateClinicHours(_session.token, {
+      openingTime:  document.getElementById('set-open').value,
+      closingTime:  document.getElementById('set-close').value,
+      slotDuration: document.getElementById('set-slot').value,
+      workingDays:  document.getElementById('set-days').value,
+    });
+}
+
+let _categoriesData = null;
+let _showDeleted = false;
+
+function fetchCategories() {
+  const wrap = document.getElementById('categories-wrap');
+  if (wrap) wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  google.script.run
+    .withSuccessHandler(function(r) {
+      _categoriesData = r;
+      renderCategories(r);
+    })
+    .withFailureHandler(showError)
+    .getAllCategories(_session.token);
+}
+
+function toggleDeletedView() {
+  _showDeleted = document.getElementById('show-deleted-toggle').checked;
+  if (_categoriesData) renderCategories(_categoriesData);
+}
+
+function renderCategories(r) {
+  const wrap = document.getElementById('categories-wrap');
+  if (!wrap || !r.success) return;
+  const cats = r.categories;
+
+  const groupLabels = {
+    AppointmentStatus: 'Appointment Status',
+    Gender: 'Gender',
+    FinanceType: 'Finance Type',
+    FinanceCategory: 'Finance Category',
+    TestName: 'Test Name',
+  };
+
+  wrap.innerHTML = Object.keys(cats).map(group => {
+    const activeItems  = cats[group].active  || [];
+    const deletedItems = cats[group].deleted || [];
+
+    const activeRows = activeItems.map(c => `
+      <div style="display:flex;align-items:center;justify-content:space-between;
+                  padding:8px 12px;border-bottom:1px solid var(--bd);gap:8px;">
+        <span style="font-size:13px;">${c.Value}</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          ${c.IsSystemDefault === 'TRUE'
+            ? `<span style="font-size:10px;color:var(--sil);background:var(--bd);
+                           padding:2px 6px;border-radius:4px;">SYSTEM</span>`
+            : `<button class="btn btn-danger btn-xs"
+                onclick="softDeleteCat('${group}','${c.Value}')">Delete</button>`
+          }
+        </div>
+      </div>`).join('');
+
+    const deletedRows = _showDeleted && deletedItems.length
+      ? deletedItems.map(c => `
+        <div style="display:flex;align-items:center;justify-content:space-between;
+                    padding:8px 12px;border-bottom:1px solid var(--bd);
+                    gap:8px;opacity:0.55;">
+          <span style="font-size:13px;text-decoration:line-through;color:var(--sil);">
+            ${c.Value}
+          </span>
+          <button class="btn btn-outline btn-xs"
+            onclick="restoreCat('${group}','${c.Value}')">Restore</button>
+        </div>`).join('')
+      : '';
+
+    return `
+      <div class="card" style="margin-bottom:16px;padding:0;overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;
+                    padding:12px 16px;border-bottom:1px solid var(--bd);
+                    background:rgba(79,70,229,0.06);">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;">
+              ${groupLabels[group] || group}
+            </div>
+            <div style="font-size:11px;color:var(--sil);margin-top:2px;">
+              ${activeItems.length} active
+              ${_showDeleted && deletedItems.length
+                ? ` · <span style="color:var(--red);">${deletedItems.length} deleted</span>`
+                : ''}
+            </div>
+          </div>
+          <button class="btn btn-outline btn-xs" onclick="openAddCatModal('${group}')">
+            + Add Value
+          </button>
+        </div>
+        ${activeRows}
+        ${deletedRows}
+      </div>`;
+  }).join('');
+}
+
+function openAddCatModal(group) {
+  document.getElementById('cat-group-input').value = group;
+  document.getElementById('cat-value-input').value = '';
+  document.getElementById('cat-add-error').style.display = 'none';
+  openModal('cat-add-modal');
+}
+
+function submitAddCategory() {
+  const group = document.getElementById('cat-group-input').value;
+  const value = document.getElementById('cat-value-input').value.trim();
+  const errEl = document.getElementById('cat-add-error');
+  errEl.style.display = 'none';
+  if (!value) { errEl.textContent = 'Value cannot be empty.'; errEl.style.display = 'block'; return; }
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) { closeModal('cat-add-modal'); fetchCategories(); _activeCategories = {}; }
+      else { errEl.textContent = r.message; errEl.style.display = 'block'; }
+    })
+    .addCategoryValue(_session.token, group, value);
+}
+
+function softDeleteCat(group, value) {
+  if (!confirm('Delete "' + value + '" from ' + group + '? (Can be restored later)')) return;
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) { fetchCategories(); _activeCategories = {}; }
+    })
+    .deleteCategoryValue(_session.token, group, value);
+}
+
+function restoreCat(group, value) {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) { fetchCategories(); _activeCategories = {}; }
+    })
+    .restoreCategoryValue(_session.token, group, value);
+}
+
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type || '');
+  setTimeout(() => { t.className = ''; }, 3500);
+}
+
+function showError(e) {
+  const msg = typeof e === 'string' ? e : (e && e.message) ? e.message : 'Something went wrong.';
+  document.getElementById('content').innerHTML =
+    `<div class="empty-state"><div class="empty-icon">❌</div><p>${msg}</p></div>`;
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return isNaN(dt.getTime()) ? d : dt.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+</script>
+</body>
+</html>
